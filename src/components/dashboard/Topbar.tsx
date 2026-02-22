@@ -1,12 +1,11 @@
 'use client';
 
-import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
-import { LogOut, Bell } from 'lucide-react';
+import { signOut } from '@/app/auth/actions';
+import { Bell } from 'lucide-react';
 import { getInitials, roleBadgeColor, roleLabel } from '@/lib/utils';
 import type { Profile } from '@/types/database';
 import { cn } from '@/lib/utils';
+import { LogOut } from 'lucide-react';
 
 interface TopbarProps {
   profile: Profile;
@@ -14,16 +13,6 @@ interface TopbarProps {
 }
 
 export default function Topbar({ profile, title }: TopbarProps) {
-  const router = useRouter();
-  const supabase = createClient();
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    toast.success('Signed out');
-    router.push('/auth/login');
-    router.refresh();
-  };
-
   return (
     <header className="h-16 flex items-center justify-between px-6 border-b border-aiml-border bg-aiml-surface/50 backdrop-blur-sm shrink-0">
       {/* Page title */}
@@ -51,15 +40,13 @@ export default function Topbar({ profile, title }: TopbarProps) {
           </div>
         </div>
 
-        {/* Sign out */}
-        <button
-          onClick={handleSignOut}
-          className="btn-ghost flex items-center gap-1.5 text-xs"
-          title="Sign out"
-        >
-          <LogOut className="w-4 h-4" />
-          <span className="hidden sm:inline">Sign out</span>
-        </button>
+        {/* Sign out — server action form so no client JS needed */}
+        <form action={signOut}>
+          <button type="submit" className="btn-ghost flex items-center gap-1.5 text-xs" title="Sign out">
+            <LogOut className="w-4 h-4" />
+            <span className="hidden sm:inline">Sign out</span>
+          </button>
+        </form>
       </div>
     </header>
   );

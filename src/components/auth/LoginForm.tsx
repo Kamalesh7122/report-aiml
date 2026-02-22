@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
+import { signIn } from '@/app/auth/actions';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { Eye, EyeOff, Loader2, Mail, Lock } from 'lucide-react';
@@ -18,8 +17,6 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export default function LoginForm() {
-  const router = useRouter();
-  const supabase = createClient();
   const [showPassword, setShowPassword] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>({
@@ -27,19 +24,11 @@ export default function LoginForm() {
   });
 
   const onSubmit = async (values: FormValues) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email: values.email,
-      password: values.password,
-    });
-
-    if (error) {
-      toast.error(error.message);
-      return;
+    const result = await signIn(values.email, values.password);
+    // If we reach here, signIn returned an error object (success causes a server redirect)
+    if (result?.error) {
+      toast.error(result.error);
     }
-
-    toast.success('Welcome back!');
-    router.push('/dashboard');
-    router.refresh();
   };
 
   return (

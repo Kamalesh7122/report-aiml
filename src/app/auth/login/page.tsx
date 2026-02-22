@@ -1,5 +1,5 @@
 import LoginForm from '@/components/auth/LoginForm';
-import { Brain, Sparkles } from 'lucide-react';
+import { Brain, Sparkles, Info } from 'lucide-react';
 
 export default function LoginPage() {
   return (
@@ -34,7 +34,21 @@ export default function LoginPage() {
           <LoginForm />
         </div>
 
-        <p className="text-center text-xs text-aiml-muted mt-6">
+        {/* Demo credentials hint */}
+        <div className="mt-4 glass-card p-4 border-aiml-blue/20">
+          <p className="text-xs text-aiml-muted flex items-center gap-1.5 mb-2 font-medium">
+            <Info className="w-3.5 h-3.5 text-aiml-blue shrink-0" />
+            Seed accounts (run <code className="bg-white/10 px-1 rounded">supabase/seed.sql</code> first)
+          </p>
+          <div className="space-y-1 text-xs font-mono">
+            <p className="text-aiml-muted"><span className="text-violet-400">Staff →</span> staff.admin@aiml.edu</p>
+            <p className="text-aiml-muted"><span className="text-aiml-blue">Leader →</span> leader.raj@aiml.edu</p>
+            <p className="text-aiml-muted"><span className="text-emerald-400">Member →</span> member.arun@aiml.edu</p>
+            <p className="text-aiml-muted mt-1.5 opacity-70">Password: <span className="text-aiml-text">Password@123</span></p>
+          </div>
+        </div>
+
+        <p className="text-center text-xs text-aiml-muted mt-4">
           AIML Department &copy; {new Date().getFullYear()}
         </p>
       </div>
