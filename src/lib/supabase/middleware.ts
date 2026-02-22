@@ -12,19 +12,23 @@ export async function updateSession(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        setAll(cookiesToSet: { name: string; value: string; options?: any }[]) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           );
+          // Rebuild supabaseResponse so it carries the refreshed session cookies
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options as Parameters<typeof supabaseResponse.cookies.set>[2])
+            supabaseResponse.cookies.set(name, value, options)
           );
         },
       },
     }
   );
 
+  // IMPORTANT: always call getUser() immediately after createServerClient —
+  // this refreshes the session and writes updated cookies to supabaseResponse.
   const { data: { user } } = await supabase.auth.getUser();
 
   const isAuthRoute = request.nextUrl.pathname.startsWith('/auth');
@@ -33,13 +37,26 @@ export async function updateSession(request: NextRequest) {
   if (!user && isDashboard) {
     const url = request.nextUrl.clone();
     url.pathname = '/auth/login';
-    return NextResponse.redirect(url);
+    // Copy refreshed Supabase cookies onto the redirect so the browser
+    // retains any partial session state — prevents the 307 redirect loop
+    // that occurs when a token is being silently refreshed.
+    const redirectRes = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      redirectRes.cookies.set(cookie.name, cookie.value, cookie as any);
+    });
+    return redirectRes;
   }
 
   if (user && isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = '/dashboard';
-    return NextResponse.redirect(url);
+    const redirectRes = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      redirectRes.cookies.set(cookie.name, cookie.value, cookie as any);
+    });
+    return redirectRes;
   }
 
   return supabaseResponse;
